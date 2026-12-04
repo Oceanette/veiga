@@ -21,10 +21,12 @@ var USUARIOS = {
     turnoBack: "Matutino",
     codigoCurso: "410037",
     validade: "12/2026",
-    perfil: "gabriel"
+    perfil: "gabriel",
+    foto: "assets/perfil-demo.John.jpg",
+    docsPendentes: 1
   },
   "35976030840": {
-    senha: "UVA@06042004",
+    senha: "UVA@26042004",
     nome: "Octavio Emanuel Maximo",
     nomeCard: "Octavio Emanuel<br>Maximo",
     email: "12octavioe.maximo@gmail.com",
@@ -46,7 +48,8 @@ var USUARIOS = {
     codigoCurso: "410122",
     validade: "12/2026",
     perfil: "octavio",
-    foto: "assets/octavio-carteirinha.jpg"
+    foto: "assets/perfil-demo.Jane.jpeg",
+    docsPendentes: 0
   }
 };
 
@@ -123,6 +126,25 @@ function preencherDados(user) {
   document.getElementById('card-validade').innerHTML = 'Válida até: <strong>' + (user.validade || '12/2026') + '</strong>';
   preencherSistemaAluno(user);
   aplicarFotoPadrao(user.foto || '');
+  atualizarDocumentosPendentes(user);
+}
+
+function atualizarDocumentosPendentes(user) {
+  var fab = document.getElementById('pending-fab');
+  var countEl = document.getElementById('pending-count');
+  if (!fab || !countEl) return;
+  var n = user.docsPendentes || 0;
+  countEl.textContent = n;
+  fab.style.display = n > 0 ? '' : 'none';
+}
+
+function abrirDocumentosPendentes() {
+  var n = usuarioAtual ? (usuarioAtual.docsPendentes || 0) : 0;
+  if (n <= 0) {
+    mostrarToast('Nenhum documento pendente');
+    return;
+  }
+  mostrarToast(n + (n === 1 ? ' documento pendente para conferência' : ' documentos pendentes para conferência'));
 }
 
 function preencherSistemaAluno(user) {
@@ -147,7 +169,9 @@ function fazerLogin() {
     mostrarErro('Informe sua senha.');
     return;
   }
-  var user = USUARIOS[loginVal];
+  // Aceita o CPF com ou sem pontuação (ex.: "150.368.657-40" ou "15036865740")
+  var loginDigits = loginVal.replace(/\D/g, '');
+  var user = USUARIOS[loginVal] || USUARIOS[loginDigits];
   if (!user || user.senha !== senhaVal) {
     mostrarErro('Login ou senha inválidos.');
     return;
